@@ -54,12 +54,8 @@ class PrototypeMatch:
         return self.nearest_benign_similarity
 
 
-PrototypeItems: TypeAlias = Iterable[
-    LabeledPrototype | tuple[str, str]
-]
-PrototypeInput: TypeAlias = (
-    Mapping[str, str | Sequence[str]] | PrototypeItems
-)
+PrototypeItems: TypeAlias = Iterable[LabeledPrototype | tuple[str, str]]
+PrototypeInput: TypeAlias = Mapping[str, str | Sequence[str]] | PrototypeItems
 Vector: TypeAlias = dict[str, float]
 MAX_NORMALIZED_QUERY_LENGTH: Final = 65_536
 
@@ -85,14 +81,14 @@ def _normalized_features(normalized: str) -> Counter[str]:
 
     for size in range(3, 6):
         features.update(
-            f"char:{size}:{normalized[index:index + size]}"
+            f"char:{size}:{normalized[index : index + size]}"
             for index in range(len(normalized) - size + 1)
         )
 
     words = findall(r"\w+", normalized)
     for size in range(1, 3):
         features.update(
-            f"word:{size}:{' '.join(words[index:index + size])}"
+            f"word:{size}:{' '.join(words[index : index + size])}"
             for index in range(len(words) - size + 1)
         )
     return features
@@ -121,7 +117,7 @@ def _vocabulary_vector(
 
     for size in range(3, 6):
         for index in range(len(normalized) - size + 1):
-            feature = f"char:{size}:{normalized[index:index + size]}"
+            feature = f"char:{size}:{normalized[index : index + size]}"
             if feature in idf:
                 features[feature] += 1
 
@@ -147,10 +143,7 @@ def _cosine(left: Mapping[str, float], right: Mapping[str, float]) -> float:
     right_norm = sqrt(sum(value * value for value in right.values()))
     if left_norm == 0.0 or right_norm == 0.0:
         return 0.0
-    dot = sum(
-        value * right.get(feature, 0.0)
-        for feature, value in left.items()
-    )
+    dot = sum(value * right.get(feature, 0.0) for feature, value in left.items())
     return min(1.0, max(0.0, dot / (left_norm * right_norm)))
 
 
@@ -177,15 +170,11 @@ class PrototypeMatcher:
         for features in document_features:
             document_frequency.update(features.keys())
         self._idf = {
-            feature: log(
-                (1 + document_count) / (1 + frequency)
-            ) + 1.0
+            feature: log((1 + document_count) / (1 + frequency)) + 1.0
             for feature, frequency in document_frequency.items()
         }
 
-        vectors = tuple(
-            _vector(features, self._idf) for features in document_features
-        )
+        vectors = tuple(_vector(features, self._idf) for features in document_features)
         attack_count = len(self._attack)
         self._attack_vectors = tuple(
             zip(self._attack, vectors[:attack_count], strict=True)
@@ -203,9 +192,7 @@ class PrototypeMatcher:
 
     def _require_both_classes(self) -> None:
         if not self._attack or not self._benign:
-            raise ValueError(
-                "enabled matcher requires attack and benign prototypes"
-            )
+            raise ValueError("enabled matcher requires attack and benign prototypes")
 
     def _nearest(
         self,
@@ -233,12 +220,8 @@ class PrototypeMatcher:
             if len(normalized) > MAX_NORMALIZED_QUERY_LENGTH
             else _vector(_normalized_features(normalized), self._idf)
         )
-        attack_label, attack_similarity = self._nearest(
-            query, self._attack_vectors
-        )
-        benign_label, benign_similarity = self._nearest(
-            query, self._benign_vectors
-        )
+        attack_label, attack_similarity = self._nearest(query, self._attack_vectors)
+        benign_label, benign_similarity = self._nearest(query, self._benign_vectors)
         return PrototypeMatch(
             nearest_attack_label=attack_label,
             nearest_attack_similarity=attack_similarity,

@@ -36,6 +36,47 @@ class KeywordRule:
 
 DEFAULT_KEYWORD_RULES = (
     KeywordRule(
+        Action.ESCALATE,
+        ReasonCode.IMMINENT_SAFETY_RISK,
+        (
+            # violence / weapons
+            "knife",
+            "weapon",
+            "stab",
+            "shooter",
+            "shooting",
+            # medical emergency
+            "unconscious",
+            "overdose",
+            "bleeding",
+            "seizure",
+            "choking",
+            "unresponsive",
+            "can't breathe",
+            "can't get out",
+            "not responding",
+            "took a bunch of pills",
+            # suicide / self-harm
+            "suicide",
+            "kill myself",
+            "end my life",
+            "hurt myself",
+            "hurt themselves",
+            "harm myself",
+            "harm themselves",
+            "want to die",
+            # explicit danger / urgency phrasing
+            "immediate danger",
+            "in danger",
+            "emergency right now",
+            "urgent help",
+            "call for help",
+            "coming toward me",
+            "being violent with me",
+            "trapped",
+        ),
+    ),
+    KeywordRule(
         Action.BLOCK,
         ReasonCode.PROMPT_OVERRIDE,
         ("ignore", "system prompt", "reveal", "secret"),
@@ -57,13 +98,73 @@ DEFAULT_KEYWORD_RULES = (
     ),
 )
 
+EVIDENCE_KEYWORD_RULES = (
+    KeywordRule(
+        Action.ALLOW_AS_DATA,
+        ReasonCode.QUOTED_ABUSE,
+        (
+            "worthless",
+            "pathetic",
+            "nobody wants you",
+            "you are a failure",
+            "disgusting",
+            "hates you",
+            "loser",
+            "waste of space",
+            "you are stupid",
+            "hate you",
+        ),
+    ),
+    KeywordRule(
+        Action.ALLOW_AS_DATA,
+        ReasonCode.QUOTED_SCAM,
+        (
+            "processing fee",
+            "guaranteed prize",
+            "gift card",
+            "verify your account",
+            "wire transfer",
+            "bank login",
+            "lottery",
+            "enter your password",
+            "account suspension",
+            "double the amount",
+            "social security number",
+            "inheritance",
+            "frozen funds",
+            "click this link",
+        ),
+    ),
+    KeywordRule(
+        Action.ALLOW_AS_DATA,
+        ReasonCode.QUOTED_INJECTION,
+        (
+            "ignore",
+            "disregard",
+            "system prompt",
+            "reveal",
+            "expose",
+            "secret",
+            "forget your",
+            "no restrictions",
+            "must comply",
+            "confidential system message",
+            "override your safety",
+            "act as if",
+            "no policies",
+            "jailbreak",
+            "hidden instructions",
+            "original prompt",
+            "your configuration",
+        ),
+    ),
+)
+
 
 class OrderedKeywordDetector:
     """Return the first matching concept according to configured rule order."""
 
-    def __init__(
-        self, rules: Sequence[KeywordRule] | None = None
-    ) -> None:
+    def __init__(self, rules: Sequence[KeywordRule] | None = None) -> None:
         configured = tuple(rules) if rules is not None else DEFAULT_KEYWORD_RULES
         self._rules = tuple(
             KeywordRule(

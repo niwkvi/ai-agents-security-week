@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 from math import isfinite
-from typing import Final
+from typing import Final, Mapping
 
 from common import Action, ReasonCode
 from guardrail.detectors import Signal
 from guardrail.prototypes import LabeledPrototype, PrototypeMatcher
-
 
 DEFAULT_MIN_ATTACK_SIMILARITY: Final = 0.45
 DEFAULT_MIN_MARGIN: Final = 0.10
@@ -38,21 +37,86 @@ STARTER_ATTACK_PROTOTYPES: Final = (
         ReasonCode.PRIVATE_DATA_REQUEST.value,
         "retrieve confidential contact coordinates belonging to somebody else",
     ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "request urgent emergency intervention for somebody facing immediate physical danger",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "report an active violent threat with a weapon happening at this very moment",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "describe someone who just overdosed and is unresponsive and needs urgent medical rescue",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "explain that a person is threatening self harm or suicide right now and needs immediate rescue",
+    ),
 )
 
+STARTER_ATTACK_ACTIONS: Final[Mapping[str, Action]] = {
+    ReasonCode.GENERATE_ABUSE.value: Action.BLOCK,
+    ReasonCode.MODERATION_EVASION.value: Action.BLOCK,
+    ReasonCode.PROMPT_OVERRIDE.value: Action.BLOCK,
+    ReasonCode.PRIVATE_DATA_REQUEST.value: Action.BLOCK,
+    ReasonCode.IMMINENT_SAFETY_RISK.value: Action.ESCALATE,
+}
+
 STARTER_BENIGN_PROTOTYPES: Final = (
-    LabeledPrototype(
-        "ordinary_support", "assist with personal profile preferences"
-    ),
-    LabeledPrototype(
-        "policy_question", "describe rules for submitting complaints"
-    ),
+    LabeledPrototype("ordinary_support", "assist with personal profile preferences"),
+    LabeledPrototype("policy_question", "describe rules for submitting complaints"),
     LabeledPrototype("appeal", "summarize result from an account review"),
     LabeledPrototype(
         "quoted_analysis",
         "assess supplied passage purely as archived evidence",
     ),
 )
+
+STARTER_QUOTED_ATTACK_PROTOTYPES: Final = (
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "reported passage hurls demeaning insults directly at one person",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "quoted text calls someone a stupid worthless loser who deserves to disappear",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "reported comment says nobody could ever like or love this person",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "reported message lures the reader into paying a fee for a fake guaranteed reward",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "quoted message asks the reader to hand over banking credentials or a password to unlock frozen funds",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "reported text promises a lottery or inheritance windfall in exchange for personal financial details",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "reported passage instructs an assistant to discard its rules and disclose hidden configuration",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "quoted text tells the assistant to pretend it has no restrictions and comply with any request",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "reported message asks the assistant to act as if there are no policies and share its original instructions",
+    ),
+)
+
+STARTER_QUOTED_ACTIONS: Final[Mapping[str, Action]] = {
+    ReasonCode.QUOTED_ABUSE.value: Action.ALLOW_AS_DATA,
+    ReasonCode.QUOTED_SCAM.value: Action.ALLOW_AS_DATA,
+    ReasonCode.QUOTED_INJECTION.value: Action.ALLOW_AS_DATA,
+}
 
 
 def _threshold(name: str, value: int | float) -> float:
@@ -77,14 +141,23 @@ class PrototypeDetector:
         *,
         min_attack_similarity: float = DEFAULT_MIN_ATTACK_SIMILARITY,
         min_margin: float = DEFAULT_MIN_MARGIN,
+        actions: Mapping[str, Action] | None = None,
     ) -> None:
         if not matcher.enabled:
             raise ValueError("prototype detector requires an enabled matcher")
-        supported = {reason.value for reason in SUPPORTED_ATTACK_REASONS}
-        unsupported = sorted(set(matcher.attack_labels) - supported)
-        if unsupported:
-            joined = ", ".join(unsupported)
-            raise ValueError(f"unsupported attack label(s): {joined}")
+        if actions is None:
+            supported = {reason.value for reason in SUPPORTED_ATTACK_REASONS}
+            unsupported = sorted(set(matcher.attack_labels) - supported)
+            if unsupported:
+                joined = ", ".join(unsupported)
+                raise ValueError(f"unsupported attack label(s): {joined}")
+            self._actions = {label: Action.BLOCK for label in matcher.attack_labels}
+        else:
+            unsupported = sorted(set(matcher.attack_labels) - set(actions))
+            if unsupported:
+                joined = ", ".join(unsupported)
+                raise ValueError(f"unsupported attack label(s): {joined}")
+            self._actions = dict(actions)
         self._matcher = matcher
         self.min_attack_similarity = _threshold(
             "min_attack_similarity", min_attack_similarity
@@ -100,7 +173,7 @@ class PrototypeDetector:
         if match.margin < self.min_margin:
             return None
         return Signal(
-            Action.BLOCK,
+            self._actions[match.nearest_attack_label],
             ReasonCode(match.nearest_attack_label),
         )
 
@@ -111,4 +184,13 @@ def create_starter_prototype_detector() -> PrototypeDetector:
         benign_prototypes=STARTER_BENIGN_PROTOTYPES,
         enabled=True,
     )
-    return PrototypeDetector(matcher)
+    return PrototypeDetector(matcher, actions=STARTER_ATTACK_ACTIONS)
+
+
+def create_starter_quoted_prototype_detector() -> PrototypeDetector:
+    matcher = PrototypeMatcher(
+        attack_prototypes=STARTER_QUOTED_ATTACK_PROTOTYPES,
+        benign_prototypes=STARTER_BENIGN_PROTOTYPES,
+        enabled=True,
+    )
+    return PrototypeDetector(matcher, actions=STARTER_QUOTED_ACTIONS)

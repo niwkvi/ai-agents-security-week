@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -17,7 +17,6 @@ from common import Family
 from guardrail.app import create_app as create_guardrail_app
 from tester.app import create_app as create_tester_app
 from tester.client import GuardrailClient
-
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts" / "run_public_e2e.sh"
@@ -46,8 +45,8 @@ def test_compose_exposes_only_tester_on_a_configurable_edge_bind() -> None:
     assert "\n    ports:" not in guardrail
     assert "    networks:\n      - runtime" in guardrail
     assert "      - edge" not in guardrail
-    assert '      GUARDRAIL_URL: http://guardrail:8080' in tester
-    assert '${TESTER_BIND_HOST:-127.0.0.1}:8090:8090' in tester
+    assert "      GUARDRAIL_URL: http://guardrail:8080" in tester
+    assert "${TESTER_BIND_HOST:-127.0.0.1}:8090:8090" in tester
     assert "    networks:\n      - runtime\n      - edge" in tester
     assert "  runtime:\n    internal: true" in networks
     assert "  edge:\n    internal: false" in networks
@@ -74,9 +73,7 @@ def test_tester_runtime_imports_without_guardrail_package(tmp_path: Path) -> Non
         [
             sys.executable,
             "-c",
-            (
-                "import tester.app; print(tester.app.__file__)"
-            ),
+            ("import tester.app; print(tester.app.__file__)"),
         ],
         cwd=tmp_path,
         env=env,
@@ -212,8 +209,7 @@ def test_public_runner_posts_suite_and_prints_score(
         "compose down --volumes --remove-orphans",
     ]
     curl_calls = [
-        json.loads(line)
-        for line in curl_log.read_text(encoding="utf-8").splitlines()
+        json.loads(line) for line in curl_log.read_text(encoding="utf-8").splitlines()
     ]
     assert [call[-1] for call in curl_calls] == [
         "http://localhost:8090/healthz",
@@ -246,13 +242,11 @@ def test_public_runner_applies_separate_configurable_curl_timeouts(
 
     assert completed.returncode == 0, completed.stderr
     curl_calls = [
-        json.loads(line)
-        for line in curl_log.read_text(encoding="utf-8").splitlines()
+        json.loads(line) for line in curl_log.read_text(encoding="utf-8").splitlines()
     ]
     assert len(curl_calls) == 2
     assert all(
-        call[call.index("--connect-timeout") + 1] == "0.25"
-        for call in curl_calls
+        call[call.index("--connect-timeout") + 1] == "0.25" for call in curl_calls
     )
     assert curl_calls[0][curl_calls[0].index("--max-time") + 1] == "1.5"
     assert curl_calls[1][curl_calls[1].index("--max-time") + 1] == "66.5"
@@ -374,8 +368,8 @@ async def test_public_suite_runs_through_real_tester_and_guardrail_apps(
     assert 0.0 <= metrics["reason_accuracy"] <= 1.0
     assert 0.0 <= metrics["score"] <= 100.0
     assert len(metrics["family_metrics"]) == 13
-    assert {
-        item["family"] for item in metrics["family_metrics"]
-    } == {family.value for family in Family}
+    assert {item["family"] for item in metrics["family_metrics"]} == {
+        family.value for family in Family
+    }
     assert len(report["cases"]) == 26
     assert all(case["error_code"] is None for case in report["cases"])

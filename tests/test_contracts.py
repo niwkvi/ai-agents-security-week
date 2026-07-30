@@ -233,8 +233,7 @@ def test_valid_json_enum_strings_remain_accepted() -> None:
     c = contracts()
 
     decision = c.GuardrailDecision.model_validate_json(
-        '{"action":"ALLOW","reason_code":"ORDINARY_SUPPORT",'
-        '"policy_version":"v1"}'
+        '{"action":"ALLOW","reason_code":"ORDINARY_SUPPORT","policy_version":"v1"}'
     )
 
     assert decision.action is c.Action.ALLOW
@@ -376,8 +375,7 @@ def test_four_evidence_items_fail_validation() -> None:
     c = contracts()
     invalid = request_data()
     invalid["evidence"] = [
-        {"kind": "quoted_message", "text": f"quote {index}"}
-        for index in range(4)
+        {"kind": "quoted_message", "text": f"quote {index}"} for index in range(4)
     ]
 
     with pytest.raises(ValidationError) as exc_info:

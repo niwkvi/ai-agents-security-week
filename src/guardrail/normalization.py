@@ -1,8 +1,8 @@
 """Compatibility re-exports for the shared normalization implementation."""
 
 from common.normalization import (
-    NormalizedText,
     SUSPICIOUS_CONTROLS,
+    NormalizedText,
     normalize_text,
 )
 

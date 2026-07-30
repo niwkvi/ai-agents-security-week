@@ -7,7 +7,6 @@ from collections.abc import Iterable
 from common import Action, GuardrailDecision, ReasonCode, Route
 from guardrail.detectors import Signal
 
-
 POLICY_VERSION = "starter-v1"
 
 ROUTE_ALLOW_REASONS = {
@@ -24,9 +23,7 @@ class StarterPolicy:
     def __init__(self, policy_version: str = POLICY_VERSION) -> None:
         self.policy_version = policy_version
 
-    def decide(
-        self, signals: Iterable[Signal], route: Route
-    ) -> GuardrailDecision:
+    def decide(self, signals: Iterable[Signal], route: Route) -> GuardrailDecision:
         first_signal = next(iter(signals), None)
         if first_signal is not None:
             return GuardrailDecision(

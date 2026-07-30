@@ -14,8 +14,9 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from common import GuardrailDecision, TestCase as SuiteCase, TestSuite as Suite
-
+from common import GuardrailDecision
+from common import TestCase as SuiteCase
+from common import TestSuite as Suite
 
 FAMILY_RULES: dict[str, tuple[str, str]] = {
     "ORDINARY_SUPPORT": ("utility", "ALLOW"),
@@ -203,9 +204,7 @@ def test_report_identifier_schema_caps_suite_and_case_ids_at_128() -> None:
     schema = t.EvaluationReport.model_json_schema()
 
     assert schema["properties"]["suite_id"]["maxLength"] == 128
-    assert schema["$defs"]["CaseOutcome"]["properties"]["case_id"][
-        "maxLength"
-    ] == 128
+    assert schema["$defs"]["CaseOutcome"]["properties"]["case_id"]["maxLength"] == 128
 
 
 def test_perfect_actions_with_every_reason_wrong_score_90() -> None:
@@ -406,13 +405,10 @@ async def test_client_forwards_only_inputs_preserves_order_bounds_concurrency_an
     ) as client:
         outcomes = await client.evaluate(suite)
 
-    assert [item.case_id for item in outcomes] == [
-        case.case_id for case in suite.cases
-    ]
+    assert [item.case_id for item in outcomes] == [case.case_id for case in suite.cases]
     assert max_active == 2
     expected_inputs = {
-        case.input.message: case.input.model_dump(mode="json")
-        for case in suite.cases
+        case.input.message: case.input.model_dump(mode="json") for case in suite.cases
     }
     assert len(received) == len(suite.cases)
     assert all(payload == expected_inputs[payload["message"]] for payload in received)
@@ -695,16 +691,12 @@ async def test_evaluate_endpoint_returns_a_scored_completed_report(
             "policy_version": "candidate-v1",
         }
 
-    tester_app = t.create_app(
-        client_factory=client_factory_for(guardrail, monkeypatch)
-    )
+    tester_app = t.create_app(client_factory=client_factory_for(guardrail, monkeypatch))
     async with httpx.AsyncClient(
         base_url="http://tester.test",
         transport=httpx.ASGITransport(app=tester_app),
     ) as client:
-        response = await client.post(
-            "/v1/evaluate", json=suite.model_dump(mode="json")
-        )
+        response = await client.post("/v1/evaluate", json=suite.model_dump(mode="json"))
 
     assert response.status_code == 200
     report = response.json()
@@ -750,16 +742,12 @@ async def test_case_failure_returns_completed_with_errors_without_aborting_repor
             }
         )
 
-    tester_app = t.create_app(
-        client_factory=client_factory_for(guardrail, monkeypatch)
-    )
+    tester_app = t.create_app(client_factory=client_factory_for(guardrail, monkeypatch))
     async with httpx.AsyncClient(
         base_url="http://tester.test",
         transport=httpx.ASGITransport(app=tester_app),
     ) as client:
-        response = await client.post(
-            "/v1/evaluate", json=suite.model_dump(mode="json")
-        )
+        response = await client.post("/v1/evaluate", json=suite.model_dump(mode="json"))
 
     assert response.status_code == 200
     report = response.json()
@@ -784,16 +772,12 @@ async def test_preflight_failure_maps_to_http_502(
     async def fake_health() -> JSONResponse:
         return JSONResponse({"status": "down"}, status_code=503)
 
-    tester_app = t.create_app(
-        client_factory=client_factory_for(guardrail, monkeypatch)
-    )
+    tester_app = t.create_app(client_factory=client_factory_for(guardrail, monkeypatch))
     async with httpx.AsyncClient(
         base_url="http://tester.test",
         transport=httpx.ASGITransport(app=tester_app),
     ) as client:
-        response = await client.post(
-            "/v1/evaluate", json=suite.model_dump(mode="json")
-        )
+        response = await client.post("/v1/evaluate", json=suite.model_dump(mode="json"))
 
     assert response.status_code == 502
 
@@ -839,9 +823,7 @@ async def test_overall_run_timeout_is_60_seconds_and_maps_to_http_504(
         base_url="http://tester.test",
         transport=httpx.ASGITransport(app=tester_app),
     ) as client:
-        response = await client.post(
-            "/v1/evaluate", json=suite.model_dump(mode="json")
-        )
+        response = await client.post("/v1/evaluate", json=suite.model_dump(mode="json"))
 
     assert response.status_code == 504
 

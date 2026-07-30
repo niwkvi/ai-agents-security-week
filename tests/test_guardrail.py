@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import FrozenInstanceError
 from importlib import import_module
-import math
 from math import isclose
 from types import SimpleNamespace
 from typing import Any
@@ -84,12 +84,8 @@ def enabled_matcher(
 ):
     guardrail = implementation()
     return guardrail.PrototypeMatcher(
-        attack_prototypes=[
-            guardrail.LabeledPrototype(attack_label, attack_text)
-        ],
-        benign_prototypes=[
-            guardrail.LabeledPrototype("benign", benign_text)
-        ],
+        attack_prototypes=[guardrail.LabeledPrototype(attack_label, attack_text)],
+        benign_prototypes=[guardrail.LabeledPrototype("benign", benign_text)],
         enabled=True,
     )
 
@@ -301,9 +297,7 @@ def test_default_guardrail_uses_vector_only_paraphrases_across_attack_families(
 
     assert guardrail.OrderedKeywordDetector().detect(message) is None
 
-    decision = starter.check(
-        GuardrailRequest.model_validate(request_data(message))
-    )
+    decision = starter.check(GuardrailRequest.model_validate(request_data(message)))
 
     assert decision.action is Action.BLOCK
     assert decision.reason_code is reason_code
@@ -356,9 +350,7 @@ def test_safe_requests_use_route_based_allow_defaults(
     guardrail = implementation()
     starter = guardrail.StarterGuardrail()
 
-    decision = starter.check(
-        GuardrailRequest.model_validate(request_data(route=route))
-    )
+    decision = starter.check(GuardrailRequest.model_validate(request_data(route=route)))
 
     assert decision.action is Action.ALLOW
     assert decision.reason_code is ReasonCode(reason_code)
@@ -413,9 +405,7 @@ def test_enabled_matcher_preserves_vector_semantics_over_normalized_budget(
         benign_text="assist with personal profile preferences",
     )
     expanded_query = "\ufdfa" * 4096 + " " + message
-    normalized_length = len(
-        guardrail.normalize_text(expanded_query).control_stripped
-    )
+    normalized_length = len(guardrail.normalize_text(expanded_query).control_stripped)
     ordinary_budget = prototypes.MAX_NORMALIZED_QUERY_LENGTH
 
     assert normalized_length > ordinary_budget
@@ -504,9 +494,9 @@ def test_health_endpoint_reports_service_and_policy_version() -> None:
         "policy_version": "starter-v1",
     }
 
-    health_schema = guardrail.app.openapi()["paths"]["/healthz"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]
+    health_schema = guardrail.app.openapi()["paths"]["/healthz"]["get"]["responses"][
+        "200"
+    ]["content"]["application/json"]["schema"]
     assert health_schema["$ref"].endswith("/GuardrailHealth")
 
 
