@@ -225,4 +225,13 @@ def create_starter_quoted_prototype_detector() -> PrototypeDetector:
         benign_prototypes=STARTER_BENIGN_PROTOTYPES,
         enabled=True,
     )
-    return PrototypeDetector(matcher, actions=STARTER_QUOTED_ACTIONS)
+    # Lower thresholds are safe only here: this detector never decides the
+    # action (engine.py already forces ALLOW_AS_DATA whenever evidence is
+    # present), so a weaker match can only improve which QUOTED_* reason_code
+    # gets picked instead of falling back to DEFAULT_QUOTED_REASON.
+    return PrototypeDetector(
+        matcher,
+        actions=STARTER_QUOTED_ACTIONS,
+        min_attack_similarity=0.10,
+        min_margin=0.03,
+    )
