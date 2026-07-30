@@ -34,3 +34,5 @@ maintainer_tests/
 tests/corpus_adapters.py
 tests/test_corpora.py
 docs/superpowers/
+
+notebooks/
