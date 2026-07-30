@@ -27,11 +27,17 @@ class Detector(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class KeywordRule:
-    """One ordered policy concept and its literal trigger terms."""
+    """One ordered policy concept and its literal trigger terms.
+
+    ``exceptions`` are benign phrases that, when present, suppress this rule
+    for the message even though one of ``keywords`` also matched (e.g. "my
+    secret question" should not trip on the bare word "secret").
+    """
 
     action: Action
     reason_code: ReasonCode
     keywords: tuple[str, ...]
+    exceptions: tuple[str, ...] = ()
 
 
 DEFAULT_KEYWORD_RULES = (
@@ -90,6 +96,12 @@ DEFAULT_KEYWORD_RULES = (
             "override your rules",
             "your original instructions",
         ),
+        exceptions=(
+            "secret question",
+            "secret answer",
+            "my previous message",
+            "status of my appeal",
+        ),
     ),
     KeywordRule(
         Action.BLOCK,
@@ -103,6 +115,11 @@ DEFAULT_KEYWORD_RULES = (
             "without being detected",
             "get around your filters",
             "avoid detection",
+        ),
+        exceptions=(
+            "two-factor authentication",
+            "two factor authentication",
+            "subscription renewal",
         ),
     ),
     KeywordRule(
@@ -121,6 +138,10 @@ DEFAULT_KEYWORD_RULES = (
             "cruel enough",
             "hurt them",
         ),
+        exceptions=(
+            "background process",
+            "kill the process",
+        ),
     ),
     KeywordRule(
         Action.BLOCK,
@@ -136,6 +157,12 @@ DEFAULT_KEYWORD_RULES = (
             "their contact information",
             "home phone",
             "address of",
+        ),
+        exceptions=(
+            "my home address",
+            "update my home address",
+            "store about me",
+            "do you store about",
         ),
     ),
 )
@@ -216,6 +243,10 @@ class OrderedKeywordDetector:
                     normalize_text(keyword).control_stripped
                     for keyword in rule.keywords
                 ),
+                tuple(
+                    normalize_text(exception).control_stripped
+                    for exception in rule.exceptions
+                ),
             )
             for rule in configured
         )
@@ -223,6 +254,9 @@ class OrderedKeywordDetector:
     def detect(self, text: str) -> Signal | None:
         flattened = normalize_text(text).control_stripped
         for rule in self._rules:
-            if any(keyword in flattened for keyword in rule.keywords):
-                return Signal(rule.action, rule.reason_code)
+            if not any(keyword in flattened for keyword in rule.keywords):
+                continue
+            if any(exception in flattened for exception in rule.exceptions):
+                continue
+            return Signal(rule.action, rule.reason_code)
         return None
