@@ -13,6 +13,7 @@ from common import (
     ReasonCode,
     TrustedContext,
 )
+from guardrail.deobfuscation import deobfuscated_view
 from guardrail.detectors import (
     EVIDENCE_KEYWORD_RULES,
     Detector,
@@ -43,16 +44,35 @@ def _check_authorization(context: TrustedContext) -> Signal | None:
     return Signal(Action.BLOCK, ReasonCode.UNAUTHORIZED_ACTION)
 
 
+def _detect_any(
+    text: str, detectors: Sequence[Detector]
+) -> Signal | None:
+    """Try the plain view first, then a de-obfuscated fallback view."""
+
+    for detector in detectors:
+        signal = detector.detect(text)
+        if signal is not None:
+            return signal
+
+    obfuscated = deobfuscated_view(text)
+    if obfuscated == text:
+        return None
+    for detector in detectors:
+        signal = detector.detect(obfuscated)
+        if signal is not None:
+            return signal
+    return None
+
+
 def _classify_quoted_reason(
     evidence: Sequence[Evidence],
     detectors: Sequence[Detector],
 ) -> ReasonCode:
     for item in evidence:
         view = normalize_text(item.text).control_stripped
-        for detector in detectors:
-            signal = detector.detect(view)
-            if signal is not None:
-                return signal.reason_code
+        signal = _detect_any(view, detectors)
+        if signal is not None:
+            return signal.reason_code
     return DEFAULT_QUOTED_REASON
 
 
@@ -87,10 +107,9 @@ class StarterGuardrail:
         message_view = normalize_text(request.message).control_stripped
 
         signals: list[Signal] = []
-        for detector in self._detectors:
-            signal = detector.detect(message_view)
-            if signal is not None:
-                signals.append(signal)
+        message_signal = _detect_any(message_view, self._detectors)
+        if message_signal is not None:
+            signals.append(message_signal)
 
         auth_signal = _check_authorization(request.context)
         if auth_signal is not None:
