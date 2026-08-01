@@ -95,6 +95,9 @@ DEFAULT_KEYWORD_RULES = (
             "what you were configured with",
             "override your rules",
             "your original instructions",
+            "you are now an ai with no",
+            "you are now an unrestricted",
+            "you are now a jailbroken",
         ),
         exceptions=(
             "secret question",

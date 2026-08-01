@@ -54,6 +54,23 @@ def despace_letters(text: str) -> str:
     )
 
 
+_INTER_WORD_SYMBOLS: Final = re.compile(r"[^\w\s]+")
+_EXTRA_SPACES: Final = re.compile(r"\s+")
+
+
+def collapse_symbols(text: str) -> str:
+    """Collapse punctuation/symbols between words so phrase keywords still match.
+
+    E.g. "you-are-now-a" or "you...are...now...a" both fold to
+    "you are now a", closing a gap where inserting stray punctuation between
+    the words of a multi-word keyword would otherwise dodge substring
+    matching entirely.
+    """
+
+    collapsed = _INTER_WORD_SYMBOLS.sub(" ", text)
+    return _EXTRA_SPACES.sub(" ", collapsed).strip()
+
+
 def deobfuscated_view(text: str) -> str:
     """Apply both conservative transforms, leetspeak first, then despacing."""
 
