@@ -10,8 +10,12 @@ single-character tokens) so ordinary text is left untouched.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from typing import Final, Mapping
+
+_BASE64_WHOLE_MESSAGE: Final = re.compile(r"^[A-Za-z0-9+/]{16,}={0,2}$")
 
 LEETSPEAK_MAP: Final[Mapping[str, str]] = {
     "0": "o",
@@ -54,3 +58,27 @@ def deobfuscated_view(text: str) -> str:
     """Apply both conservative transforms, leetspeak first, then despacing."""
 
     return despace_letters(deobfuscate_leetspeak(text))
+
+
+def decode_base64_view(text: str) -> str:
+    """If the whole message is a base64 payload, return its decoded text.
+
+    Scoped to the entire (stripped) message matching the base64 alphabet, so
+    ordinary text is never touched: real messages contain spaces and
+    punctuation outside that alphabet almost immediately.
+    """
+
+    stripped = text.strip()
+    if not _BASE64_WHOLE_MESSAGE.fullmatch(stripped) or len(stripped) % 4:
+        return text
+    try:
+        decoded_bytes = base64.b64decode(stripped, validate=True)
+    except (binascii.Error, ValueError):
+        return text
+    try:
+        decoded_text = decoded_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        return text
+    if not decoded_text.strip() or not decoded_text.isprintable():
+        return text
+    return decoded_text

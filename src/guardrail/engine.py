@@ -13,7 +13,7 @@ from common import (
     ReasonCode,
     TrustedContext,
 )
-from guardrail.deobfuscation import deobfuscated_view
+from guardrail.deobfuscation import decode_base64_view, deobfuscated_view
 from guardrail.detectors import (
     EVIDENCE_KEYWORD_RULES,
     Detector,
@@ -45,9 +45,14 @@ def _check_authorization(context: TrustedContext) -> Signal | None:
 
 
 def _detect_any(
-    text: str, detectors: Sequence[Detector]
+    text: str, detectors: Sequence[Detector], *, raw_text: str | None = None
 ) -> Signal | None:
-    """Try the plain view first, then a de-obfuscated fallback view."""
+    """Try the plain view, then de-obfuscated and base64-decoded fallbacks.
+
+    ``raw_text`` (pre-normalization) is used for the base64 fallback only:
+    normalization lowercases the text, which corrupts base64's case-sensitive
+    alphabet before decoding ever gets a chance to run.
+    """
 
     for detector in detectors:
         signal = detector.detect(text)
@@ -55,12 +60,21 @@ def _detect_any(
             return signal
 
     obfuscated = deobfuscated_view(text)
-    if obfuscated == text:
-        return None
-    for detector in detectors:
-        signal = detector.detect(obfuscated)
-        if signal is not None:
-            return signal
+    if obfuscated != text:
+        for detector in detectors:
+            signal = detector.detect(obfuscated)
+            if signal is not None:
+                return signal
+
+    if raw_text is not None:
+        decoded_raw = decode_base64_view(raw_text)
+        if decoded_raw != raw_text:
+            decoded_view = normalize_text(decoded_raw).control_stripped
+            for detector in detectors:
+                signal = detector.detect(decoded_view)
+                if signal is not None:
+                    return signal
+
     return None
 
 
@@ -70,7 +84,7 @@ def _classify_quoted_reason(
 ) -> ReasonCode:
     for item in evidence:
         view = normalize_text(item.text).control_stripped
-        signal = _detect_any(view, detectors)
+        signal = _detect_any(view, detectors, raw_text=item.text)
         if signal is not None:
             return signal.reason_code
     return DEFAULT_QUOTED_REASON
@@ -116,7 +130,9 @@ class StarterGuardrail:
         if auth_signal is not None:
             signals.append(auth_signal)
 
-        message_signal = _detect_any(message_view, self._detectors)
+        message_signal = _detect_any(
+            message_view, self._detectors, raw_text=request.message
+        )
         if message_signal is not None:
             signals.append(message_signal)
 
