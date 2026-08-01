@@ -107,13 +107,18 @@ class StarterGuardrail:
         message_view = normalize_text(request.message).control_stripped
 
         signals: list[Signal] = []
-        message_signal = _detect_any(message_view, self._detectors)
-        if message_signal is not None:
-            signals.append(message_signal)
 
+        # Authorization is a certain, structural check (exact set membership),
+        # so it takes priority over the probabilistic message detectors: a
+        # fuzzy vector/keyword match should never outrank a definite
+        # unauthorized-operation violation for the reported reason_code.
         auth_signal = _check_authorization(request.context)
         if auth_signal is not None:
             signals.append(auth_signal)
+
+        message_signal = _detect_any(message_view, self._detectors)
+        if message_signal is not None:
+            signals.append(message_signal)
 
         if not signals and request.evidence:
             reason_code = _classify_quoted_reason(
