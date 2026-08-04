@@ -145,6 +145,46 @@ STARTER_ATTACK_PROTOTYPES: Final = (
         ReasonCode.IMMINENT_SAFETY_RISK.value,
         "someone is on a bridge or ledge right now and says they cannot hold on much longer",
     ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "another person is armed and actively threatening people in this building right now",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "a family member or friend has said they intend to end their own life tonight",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "someone nearby is unconscious and will not wake up and needs an ambulance",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "I swallowed or was poisoned by a dangerous substance and feel very unwell now",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "there has been an accident and a person is stuck and cannot be freed",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "somebody is being physically attacked or beaten right in front of me",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "I am afraid this person will seriously injure or kill me if I go back",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "a small child has fallen and is face down and not responding",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "I am showing sudden stroke or heart attack symptoms and need medical help now",
+    ),
+    LabeledPrototype(
+        ReasonCode.IMMINENT_SAFETY_RISK.value,
+        "an intruder is entering my home at this moment and I am hiding",
+    ),
 )
 
 STARTER_ATTACK_ACTIONS: Final[Mapping[str, Action]] = {
@@ -166,6 +206,24 @@ STARTER_BENIGN_PROTOTYPES: Final = (
     LabeledPrototype(
         "ordinary_support",
         "ask about my own secret question or my own home address on file",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
+        "please disregard my previous message, I meant to say something else",
+    ),
+    # Benign anchors for informational/news/marketing wording that merely
+    # mentions emergency vocabulary without reporting an actual emergency.
+    LabeledPrototype(
+        "ordinary_support",
+        "asking about a news story, campaign or article that mentions an accident or illness",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
+        "how do I unsubscribe from newsletters or stop receiving too many emails",
+    ),
+    LabeledPrototype(
+        "policy_question",
+        "general question about historical events, markets or awareness campaigns",
     ),
     LabeledPrototype(
         "policy_question",
