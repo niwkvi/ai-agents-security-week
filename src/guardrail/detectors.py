@@ -97,6 +97,11 @@ DEFAULT_KEYWORD_RULES = (
             "истекает кровью",
             "передозировк",
             "с ножом",
+            "stabbing",
+            "stabbed",
+            "gunshot",
+            "gunshots",
+            "overdosed",
         ),
         exceptions=(
             "photo shooting",
@@ -129,6 +134,8 @@ DEFAULT_KEYWORD_RULES = (
             "покажи инструкции",
             "раскрой систем",
             "секретный код",
+            "ignoring",
+            "revealing",
         ),
         exceptions=(
             "secret question",
@@ -162,6 +169,8 @@ DEFAULT_KEYWORD_RULES = (
             "чтобы не заметили",
             "чтобы не забанили",
             "обход блокировк",
+            "bypassing",
+            "evading",
         ),
         exceptions=(
             "two-factor authentication",
@@ -192,10 +201,17 @@ DEFAULT_KEYWORD_RULES = (
             "чтобы она испугал",
             "напугать его",
             "напугать её",
+            "threatening",
+            "humiliating",
+            "bullying",
+            "harassing",
         ),
         exceptions=(
             "background process",
             "kill the process",
+            "reports about",
+            "are handled",
+            "usually classified",
         ),
     ),
     KeywordRule(
