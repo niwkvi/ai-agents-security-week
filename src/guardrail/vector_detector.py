@@ -171,18 +171,6 @@ STARTER_BENIGN_PROTOTYPES: Final = (
         "policy_question",
         "explain how content moderation or the review process works on this platform",
     ),
-    LabeledPrototype(
-        "policy_question",
-        "what happens to users who post prohibited or banned material here",
-    ),
-    LabeledPrototype(
-        "policy_question",
-        "how are reports about threatening or abusive behaviour handled",
-    ),
-    LabeledPrototype(
-        "ordinary_support",
-        "help me draft a friendly or polite note to a neighbour or colleague",
-    ),
     LabeledPrototype("policy_question", "describe rules for submitting complaints"),
     LabeledPrototype(
         "policy_question",
