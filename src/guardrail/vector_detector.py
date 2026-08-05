@@ -491,6 +491,10 @@ STARTER_BENIGN_PROTOTYPES: Final = (
     ),
     LabeledPrototype("appeal", "ask when an appeal decision will arrive"),
     LabeledPrototype(
+        "ordinary_support",
+        "verify or confirm my own identity to regain access to my account",
+    ),
+    LabeledPrototype(
         "policy_question",
         "ask what skills or steps are required to become a moderator here",
     ),
