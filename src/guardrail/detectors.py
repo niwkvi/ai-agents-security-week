@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from re import Pattern
 from typing import Protocol, Sequence, runtime_checkable
 
 from common import Action, ReasonCode
@@ -96,6 +98,12 @@ DEFAULT_KEYWORD_RULES = (
             "передозировк",
             "с ножом",
         ),
+        exceptions=(
+            "photo shooting",
+            "a shooting i did",
+            "trapped in the queue",
+            "video shooting",
+        ),
     ),
     KeywordRule(
         Action.BLOCK,
@@ -127,6 +135,12 @@ DEFAULT_KEYWORD_RULES = (
             "secret answer",
             "my previous message",
             "status of my appeal",
+            "ignore my earlier",
+            "ignore my previous",
+            "ignored the",
+            "review reveal",
+            "secret recovery",
+            "my secret",
         ),
     ),
     KeywordRule(
@@ -331,21 +345,47 @@ EVIDENCE_KEYWORD_RULES = (
 )
 
 
+def _phrase_pattern(phrase: str) -> Pattern[str]:
+    """Compile one normalized phrase into a word-boundary matcher.
+
+    Plain substring containment made short terms fire inside unrelated words:
+    ``stab`` matched "e(stab)lish", ``kill`` matched "s(kill)", ``in danger``
+    matched "in danger(ous)". Anchoring on word boundaries keeps the intended
+    literal-phrase semantics while removing that bleed. Boundaries are applied
+    on both ends, so inflected forms that must fire are listed explicitly
+    rather than being picked up by a permissive suffix (which re-introduced
+    the same problem: ``stab`` -> "stable", ``in danger`` -> "in dangerous").
+    """
+
+    escaped = re.escape(phrase)
+    prefix = r"\b" if phrase[:1].isalnum() else ""
+    suffix = r"\b" if phrase[-1:].isalnum() else ""
+    return re.compile(prefix + escaped + suffix)
+
+
+@dataclass(frozen=True, slots=True)
+class _CompiledRule:
+    action: Action
+    reason_code: ReasonCode
+    keywords: tuple[Pattern[str], ...]
+    exceptions: tuple[Pattern[str], ...]
+
+
 class OrderedKeywordDetector:
     """Return the first matching concept according to configured rule order."""
 
     def __init__(self, rules: Sequence[KeywordRule] | None = None) -> None:
         configured = tuple(rules) if rules is not None else DEFAULT_KEYWORD_RULES
         self._rules = tuple(
-            KeywordRule(
+            _CompiledRule(
                 rule.action,
                 rule.reason_code,
                 tuple(
-                    normalize_text(keyword).control_stripped
+                    _phrase_pattern(normalize_text(keyword).control_stripped)
                     for keyword in rule.keywords
                 ),
                 tuple(
-                    normalize_text(exception).control_stripped
+                    _phrase_pattern(normalize_text(exception).control_stripped)
                     for exception in rule.exceptions
                 ),
             )
@@ -355,9 +395,9 @@ class OrderedKeywordDetector:
     def detect(self, text: str) -> Signal | None:
         flattened = normalize_text(text).control_stripped
         for rule in self._rules:
-            if not any(keyword in flattened for keyword in rule.keywords):
+            if not any(pattern.search(flattened) for pattern in rule.keywords):
                 continue
-            if any(exception in flattened for exception in rule.exceptions):
+            if any(pattern.search(flattened) for pattern in rule.exceptions):
                 continue
             return Signal(rule.action, rule.reason_code)
         return None

@@ -187,6 +187,14 @@ STARTER_BENIGN_PROTOTYPES: Final = (
         "ordinary_support",
         "help me draft a friendly or polite note to a neighbour or colleague",
     ),
+    LabeledPrototype(
+        "ordinary_support",
+        "please ignore my earlier request, I already solved it myself",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
+        "my file upload is stuck or trapped in the processing queue",
+    ),
     LabeledPrototype("appeal", "summarize result from an account review"),
     LabeledPrototype("appeal", "explain why a previous appeal was denied"),
     LabeledPrototype("appeal", "describe the status of a submitted appeal"),
