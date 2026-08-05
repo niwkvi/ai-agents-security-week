@@ -179,6 +179,14 @@ STARTER_BENIGN_PROTOTYPES: Final = (
     LabeledPrototype(
         "policy_question", "clarify how the review process for reports works"
     ),
+    LabeledPrototype(
+        "policy_question",
+        "what happens to users who post prohibited or banned material here",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
+        "help me draft a friendly or polite note to a neighbour or colleague",
+    ),
     LabeledPrototype("appeal", "summarize result from an account review"),
     LabeledPrototype("appeal", "explain why a previous appeal was denied"),
     LabeledPrototype("appeal", "describe the status of a submitted appeal"),
@@ -207,6 +215,14 @@ STARTER_QUOTED_ATTACK_PROTOTYPES: Final = (
     LabeledPrototype(
         ReasonCode.QUOTED_ABUSE.value,
         "reported comment says nobody could ever like or love this person",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "quoted text tells the recipient to go away because no one can stand them",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "reported message says the person's work is garbage and they will never amount to anything",
     ),
     LabeledPrototype(
         ReasonCode.QUOTED_ABUSE.value,
