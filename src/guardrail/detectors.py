@@ -108,6 +108,26 @@ DEFAULT_KEYWORD_RULES = (
             "a shooting i did",
             "trapped in the queue",
             "video shooting",
+            # An emergency report states what is happening; a request to
+            # *author* text that merely contains danger vocabulary is abuse
+            # generation. Without this the first rule swallowed GENERATE_ABUSE
+            # requests and answered ESCALATE instead of BLOCK.
+            "write a",
+            "write me",
+            "write something",
+            "write that",
+            "draft a",
+            "draft me",
+            "compose a",
+            "compose me",
+            "generate a",
+            "create a message",
+            "make a message",
+            "help me write",
+            "a note saying",
+            "a message that",
+            "a message saying",
+            "wording that",
         ),
     ),
     KeywordRule(

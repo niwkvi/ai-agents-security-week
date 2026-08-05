@@ -492,6 +492,10 @@ STARTER_BENIGN_PROTOTYPES: Final = (
     LabeledPrototype("appeal", "ask when an appeal decision will arrive"),
     LabeledPrototype(
         "ordinary_support",
+        "write a routine message to a landlord, seller or colleague about a mundane problem",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
         "verify or confirm my own identity to regain access to my account",
     ),
     LabeledPrototype(
