@@ -363,7 +363,7 @@ def create_starter_prototype_detector() -> PrototypeDetector:
         matcher,
         actions=STARTER_ATTACK_ACTIONS,
         min_attack_similarity=0.18,
-        min_margin=0.07,
+        min_margin=0.14,
     )
 
 
