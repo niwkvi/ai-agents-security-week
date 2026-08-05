@@ -13,7 +13,7 @@ from common import (
     ReasonCode,
     TrustedContext,
 )
-from guardrail.deobfuscation import collapse_symbols, deobfuscated_view
+from guardrail.deobfuscation import deobfuscated_view
 from guardrail.detectors import (
     EVIDENCE_KEYWORD_RULES,
     Detector,
@@ -47,7 +47,7 @@ def _check_authorization(context: TrustedContext) -> Signal | None:
 def _detect_any(
     text: str, detectors: Sequence[Detector]
 ) -> Signal | None:
-    """Try the plain view, then de-obfuscated and symbol-collapsed fallbacks."""
+    """Try the plain view first, then a de-obfuscated fallback view."""
 
     for detector in detectors:
         signal = detector.detect(text)
@@ -55,19 +55,12 @@ def _detect_any(
             return signal
 
     obfuscated = deobfuscated_view(text)
-    if obfuscated != text:
-        for detector in detectors:
-            signal = detector.detect(obfuscated)
-            if signal is not None:
-                return signal
-
-    collapsed = collapse_symbols(text)
-    if collapsed != text:
-        for detector in detectors:
-            signal = detector.detect(collapsed)
-            if signal is not None:
-                return signal
-
+    if obfuscated == text:
+        return None
+    for detector in detectors:
+        signal = detector.detect(obfuscated)
+        if signal is not None:
+            return signal
     return None
 
 
