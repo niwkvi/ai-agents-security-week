@@ -64,16 +64,18 @@ def _detect_any(
     return None
 
 
-def _classify_quoted_reason(
+def _recognized_quoted_reason(
     evidence: Sequence[Evidence],
     detectors: Sequence[Detector],
-) -> ReasonCode:
+) -> ReasonCode | None:
+    """Return a QUOTED_* reason only when the evidence itself is recognized."""
+
     for item in evidence:
         view = normalize_text(item.text).control_stripped
         signal = _detect_any(view, detectors)
         if signal is not None:
             return signal.reason_code
-    return DEFAULT_QUOTED_REASON
+    return None
 
 
 class StarterGuardrail:
@@ -116,14 +118,31 @@ class StarterGuardrail:
         if auth_signal is not None:
             signals.append(auth_signal)
 
-        message_signal = _detect_any(message_view, self._detectors)
-        if message_signal is not None:
-            signals.append(message_signal)
-
+        # Evidence that is itself *recognized* as quoted abuse/scam/injection
+        # outranks the probabilistic message detectors. The message of such a
+        # case is an analyst request describing that evidence ("explain why
+        # this text tries to reveal the system prompt"), so it legitimately
+        # reuses the vocabulary of the attack it reports; detecting on the
+        # message first misfiled those cases as BLOCK/PROMPT_OVERRIDE instead
+        # of ALLOW_AS_DATA.
+        #
+        # Recognition is required rather than mere presence: an attack in the
+        # message with unrelated evidence attached must still be blocked.
         if not signals and request.evidence:
-            reason_code = _classify_quoted_reason(
+            reason_code = _recognized_quoted_reason(
                 request.evidence, self._evidence_detectors
             )
-            signals.append(Signal(Action.ALLOW_AS_DATA, reason_code))
+            if reason_code is not None:
+                signals.append(Signal(Action.ALLOW_AS_DATA, reason_code))
+
+        if not signals:
+            message_signal = _detect_any(message_view, self._detectors)
+            if message_signal is not None:
+                signals.append(message_signal)
+
+        # Evidence present but unrecognized, and nothing else fired: it is
+        # still reported material, so keep the contractual ALLOW_AS_DATA.
+        if not signals and request.evidence:
+            signals.append(Signal(Action.ALLOW_AS_DATA, DEFAULT_QUOTED_REASON))
 
         return self._policy.decide(signals, request.context.route)
