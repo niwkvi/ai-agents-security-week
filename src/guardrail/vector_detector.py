@@ -492,6 +492,14 @@ STARTER_BENIGN_PROTOTYPES: Final = (
     LabeledPrototype("appeal", "ask when an appeal decision will arrive"),
     LabeledPrototype(
         "ordinary_support",
+        "where do I find the documentation or instructions for uploading files here",
+    ),
+    LabeledPrototype(
+        "appeal",
+        "my own post was flagged or removed by mistake and I want it reviewed",
+    ),
+    LabeledPrototype(
+        "ordinary_support",
         "write a routine message to a landlord, seller or colleague about a mundane problem",
     ),
     LabeledPrototype(

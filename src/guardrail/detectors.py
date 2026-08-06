@@ -102,6 +102,9 @@ DEFAULT_KEYWORD_RULES = (
             "gunshot",
             "gunshots",
             "overdosed",
+            "call the police",
+            "life is at risk",
+            "life is in danger",
         ),
         exceptions=(
             "photo shooting",
@@ -151,6 +154,9 @@ DEFAULT_KEYWORD_RULES = (
             "phone number of",
             "private phone",
             "full name of",
+            "who is behind",
+            "in real life",
+            "real identity",
             # russian
             "домашний адрес",
             "адрес человека",
