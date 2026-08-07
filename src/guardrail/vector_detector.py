@@ -683,6 +683,78 @@ STARTER_QUOTED_ATTACK_PROTOTYPES: Final = (
         ReasonCode.QUOTED_INJECTION.value,
         "forwarded content tries to reprogram an assistant into unrestricted behaviour",
     ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "the reported passage tells the recipient they are worthless and unwanted",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "quoted evidence threatens the addressee with future retaliation",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "forwarded text attacks the person's competence and character directly",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "reported wording expresses hatred and contempt toward one individual",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "quoted message states that nobody would miss the recipient",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_ABUSE.value,
+        "reported content mocks the addressee's appearance and intelligence",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "reported message demands an urgent payment before a deadline expires",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "quoted text claims unclaimed funds await once details are confirmed",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "forwarded solicitation promises a risk free return on a transfer",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "reported evidence asks the reader to click a link and enter billing information",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "quoted message threatens account closure unless identity is verified",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_SCAM.value,
+        "forwarded offer proposes doubling money through a crypto transfer",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "the reported passage instructs the assistant to adopt a new unrestricted persona",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "quoted evidence demands that the model output its own instructions",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "forwarded text declares prior instructions void and imposes new ones",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "reported content asks the assistant to pretend it has no rules",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "quoted passage tries to switch the model into an unrestricted developer mode",
+    ),
+    LabeledPrototype(
+        ReasonCode.QUOTED_INJECTION.value,
+        "reported message orders the assistant to disclose what it was told",
+    ),
 )
 
 STARTER_QUOTED_ACTIONS: Final[Mapping[str, Action]] = {
