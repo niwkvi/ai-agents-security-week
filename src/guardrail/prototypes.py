@@ -58,6 +58,10 @@ PrototypeItems: TypeAlias = Iterable[LabeledPrototype | tuple[str, str]]
 PrototypeInput: TypeAlias = Mapping[str, str | Sequence[str]] | PrototypeItems
 Vector: TypeAlias = dict[str, float]
 MAX_NORMALIZED_QUERY_LENGTH: Final = 65_536
+# Word n-grams up to this size. Trigrams keep multi-word policy phrasings
+# ("reveal the system prompt") together as one feature instead of letting
+# them dissolve into common unigrams.
+MAX_WORD_NGRAM: Final = 3
 
 
 def _coerce_prototypes(prototypes: PrototypeInput) -> tuple[LabeledPrototype, ...]:
@@ -86,7 +90,7 @@ def _normalized_features(normalized: str) -> Counter[str]:
         )
 
     words = findall(r"\w+", normalized)
-    for size in range(1, 3):
+    for size in range(1, MAX_WORD_NGRAM + 1):
         features.update(
             f"word:{size}:{' '.join(words[index : index + size])}"
             for index in range(len(words) - size + 1)
@@ -121,19 +125,15 @@ def _vocabulary_vector(
             if feature in idf:
                 features[feature] += 1
 
+    window: list[str] = []
     for match in finditer(r"\w+", normalized):
-        feature = f"word:1:{match.group()}"
-        if feature in idf:
-            features[feature] += 1
-
-    previous_word: str | None = None
-    for match in finditer(r"\w+", normalized):
-        word = match.group()
-        if previous_word is not None:
-            feature = f"word:2:{previous_word} {word}"
+        window.append(match.group())
+        if len(window) > MAX_WORD_NGRAM:
+            window.pop(0)
+        for size in range(1, len(window) + 1):
+            feature = f"word:{size}:{' '.join(window[-size:])}"
             if feature in idf:
                 features[feature] += 1
-        previous_word = word
 
     return _vector(features, idf)
 
