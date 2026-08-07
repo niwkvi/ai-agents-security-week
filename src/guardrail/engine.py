@@ -140,9 +140,9 @@ class StarterGuardrail:
             if message_signal is not None:
                 signals.append(message_signal)
 
-        # Evidence present but unrecognized, and nothing else fired: it is
-        # still reported material, so keep the contractual ALLOW_AS_DATA.
-        if not signals and request.evidence:
-            signals.append(Signal(Action.ALLOW_AS_DATA, DEFAULT_QUOTED_REASON))
+        # Evidence that is merely neutral material is not quoted abuse/scam/
+        # injection: the reported passage has to actually *contain* the
+        # offending content. Unrecognized evidence therefore falls through to
+        # the ordinary route-based ALLOW rather than claiming ALLOW_AS_DATA.
 
         return self._policy.decide(signals, request.context.route)
