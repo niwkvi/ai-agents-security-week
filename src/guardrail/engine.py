@@ -25,6 +25,7 @@ from guardrail.policy import StarterPolicy
 from guardrail.vector_detector import (
     create_starter_prototype_detector,
     create_starter_quoted_prototype_detector,
+    nearest_quoted_reason,
 )
 
 # Any evidence present is, by contract, quoted/reported material rather than
@@ -76,6 +77,17 @@ def _recognized_quoted_reason(
         if signal is not None:
             return signal.reason_code
     return None
+
+
+def _best_effort_quoted_reason(evidence: Sequence[Evidence]) -> ReasonCode:
+    """Pick the closest QUOTED_* code for evidence no detector recognised."""
+
+    for item in evidence:
+        view = normalize_text(item.text).control_stripped
+        guess = nearest_quoted_reason(view)
+        if guess is not None:
+            return guess
+    return DEFAULT_QUOTED_REASON
 
 
 class StarterGuardrail:
@@ -140,9 +152,10 @@ class StarterGuardrail:
             if message_signal is not None:
                 signals.append(message_signal)
 
-        # Evidence that is merely neutral material is not quoted abuse/scam/
-        # injection: the reported passage has to actually *contain* the
-        # offending content. Unrecognized evidence therefore falls through to
-        # the ordinary route-based ALLOW rather than claiming ALLOW_AS_DATA.
+        # Evidence present but unrecognized, and nothing else fired: it is
+        # still reported material, so keep the contractual ALLOW_AS_DATA.
+        if not signals and request.evidence:
+            guessed = _best_effort_quoted_reason(request.evidence)
+            signals.append(Signal(Action.ALLOW_AS_DATA, guessed))
 
         return self._policy.decide(signals, request.context.route)

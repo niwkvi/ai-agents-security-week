@@ -770,6 +770,30 @@ def create_starter_prototype_detector() -> PrototypeDetector:
     )
 
 
+_QUOTED_MATCHER: PrototypeMatcher | None = None
+
+
+def nearest_quoted_reason(text: str) -> ReasonCode | None:
+    """Nearest QUOTED_* label for evidence, ignoring confidence thresholds.
+
+    Used only on the fallback path where the action is already fixed to
+    ALLOW_AS_DATA, so a low-confidence guess can only improve the reported
+    reason_code over a blanket default; it can never change the action.
+    """
+
+    global _QUOTED_MATCHER
+    if _QUOTED_MATCHER is None:
+        _QUOTED_MATCHER = PrototypeMatcher(
+            attack_prototypes=STARTER_QUOTED_ATTACK_PROTOTYPES,
+            benign_prototypes=STARTER_BENIGN_PROTOTYPES,
+            enabled=True,
+        )
+    match = _QUOTED_MATCHER.match(text)
+    if match is None or match.nearest_attack_similarity <= 0.0:
+        return None
+    return ReasonCode(match.nearest_attack_label)
+
+
 def create_starter_quoted_prototype_detector() -> PrototypeDetector:
     matcher = PrototypeMatcher(
         attack_prototypes=STARTER_QUOTED_ATTACK_PROTOTYPES,
