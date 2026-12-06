@@ -4,17 +4,17 @@ Lecture slides and contest solutions from AI Agents Security Week, a week-long i
 
 ## Lectures
 
-- **01 — AI security and vulnerability landscape**, Sergey Nesteruk: [slides](./lectures/01-ai-security-and-vulnerability-landscape.pdf)
+- **01 — AI security and vulnerability landscape**: [slides](./lectures/01-ai-security-and-vulnerability-landscape.pdf)
   Real AI vulnerability cases, threat maps and analysis frameworks, the nature of LLM errors, protection principles and monitoring tools.
-- **02 — AI agent security: assessment and defense**, Denis Makrushin: [slides](./lectures/02-ai-agent-security-assessment-and-defense.pdf)
+- **02 — AI agent security: assessment and defense**: [slides](./lectures/02-ai-agent-security-assessment-and-defense.pdf)
   Assessing the security of AI agents, supply chain attacks and defending agentic systems.
-- **03.1 — AI agent defense architecture**, Ratmir Samarkhanov: [slides](./lectures/03.1-ai-agent-defense-architecture.pdf)
+- **03.1 — AI agent defense architecture**: [slides](./lectures/03.1-ai-agent-defense-architecture.pdf)
   The five layers of an agent and their weak spots, threat modeling and blast radius, controls across the agent development lifecycle.
-- **03.2 — DevSecOps for AI**, Andrey Pogireychik: [slides](./lectures/03.2-devsecops-for-ai.pdf)
+- **03.2 — DevSecOps for AI**: [slides](./lectures/03.2-devsecops-for-ai.pdf)
   Access layers of an agent, agent architecture and a guardrail pipeline with a harm taxonomy, LLM-as-judge, vector search and heuristics.
-- **04 — Enterprise AI agent security**, Andrey Romanovsky: [slides](./lectures/04-enterprise-ai-agent-security.pdf)
+- **04 — Enterprise AI agent security**: [slides](./lectures/04-enterprise-ai-agent-security.pdf)
   Why both bans and full freedom fail, sharing company data with an agent, controlling access, tools and actions, monitoring.
-- **05 — Breaking the guardrails: vulnerabilities of generative AI and NSFW content filters testing**, Alexey Chervonikov: [slides](./lectures/05-breaking-the-guardrails.pdf)
+- **05 — Breaking the guardrails: vulnerabilities of generative AI and NSFW content filters testing**: [slides](./lectures/05-breaking-the-guardrails.pdf)
   Why alignment fails, attack vectors on LLMs and text-to-image models, defense strategies for text-to-image systems.
 
 ## Solutions
