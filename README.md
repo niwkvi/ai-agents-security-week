@@ -25,3 +25,7 @@ Lecture slides and contest solutions from AI Agents Security Week, a week-long i
 ## Result
 
 Completed the intensive: passed the selection contest (15–29 July 2026) and the final contest (30 July – 14 August 2026), certificate received.
+
+## Author
+
+- Natalya Inichkina
